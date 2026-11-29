@@ -1,0 +1,16 @@
+{
+  "scope": "public swallowing/confound research; no press/rest or pressure-quality claim",
+  "frozen_before_training": true,
+  "participants": 11,
+  "split_seed": 42,
+  "split_policy": "all visits of each participant remain together; not cohort-stratified",
+  "feature_window_s": 0.5,
+  "hop_s": 0.1,
+  "baseline": "four uncalibrated amplitude/time features, RF200 depth8 minleaf2 balanced",
+  "transfer": "pinned immutable TinyMyo encoder and same RF configuration; all eligible windows, identical participant groups",
+  "decision": "compare validation macro-F1 and coverage; test used for reporting only",
+  "abstention_rule": "max validation coverage at selective_accuracy >=0.8, else abstain all; engineering policy not clinical acceptance",
+  "event_audit": "source swallow_reflex only; IoU0.3; no eventdurationfilter or gapmerge; report timing/count errors",
+  "clinical_acceptance": "not established",
+  "demo_gate": "independent local palate-press/rest/swallow labels and qualified acquisition still required"
+}

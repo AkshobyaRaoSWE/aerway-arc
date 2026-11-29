@@ -13,8 +13,28 @@ from urllib.parse import parse_qs, urlsplit
 
 import numpy as np
 
-from .pipeline import load_model, predict
+from .pipeline import load_model as load_binary_model, predict as predict_binary
 from .session import Session
+
+
+def load_model(path):
+    from . import activity
+    from .dataset import fingerprint
+    raw = json.loads(Path(path).read_text())
+    if not isinstance(raw, dict):
+        raise ValueError('model must be a JSON object')
+    if raw.get('task') == 'public_activity':
+        activity.validate(raw, runtime=True)
+        raw['bundle_digest'] = fingerprint(raw)
+        return raw
+    return load_binary_model(path)
+
+
+def predict(session, model):
+    if model.get('task') == 'public_activity':
+        from .activity import predict as predict_activity
+        return predict_activity(session, model)
+    return predict_binary(session, model)
 
 
 def _finite(value, name):
@@ -119,6 +139,7 @@ class RecordingServer(ThreadingHTTPServer):
                 self.score_file = final
                 self.score_state = {"status": "complete", "model_configured": True, "prediction_bins": count,
                                     "invalid_bins": invalid, "preview": preview, "model_version": model["model_version"],
+                                    "task": model["task"],
                                     "synthetic": session.metadata["synthetic"], "download": "/api/score/download"}
         except (OSError, ValueError, KeyError, TypeError) as exc:
             with self.score_lock:

@@ -1,0 +1,122 @@
+{
+  "windows": 40068,
+  "coverage": 0.5206898272936009,
+  "accuracy_counting_abstention_wrong": 0.4827792752321054,
+  "argmax_accuracy": 0.6344214834780872,
+  "selective_accuracy": 0.9271916790490342,
+  "macro_f1_counting_abstention_missed": 0.1997153567316809,
+  "confusion_labels": [
+    "abstain",
+    "source_null",
+    "swallow_preparation",
+    "swallow_reflex",
+    "cough",
+    "speech"
+  ],
+  "confusion_matrix": [
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      10254,
+      19153,
+      0,
+      74,
+      71,
+      303
+    ],
+    [
+      5315,
+      203,
+      3,
+      161,
+      46,
+      62
+    ],
+    [
+      438,
+      25,
+      0,
+      69,
+      1,
+      5
+    ],
+    [
+      46,
+      0,
+      0,
+      0,
+      2,
+      4
+    ],
+    [
+      3152,
+      466,
+      0,
+      52,
+      46,
+      117
+    ]
+  ],
+  "per_class": {
+    "source_null": {
+      "precision": 0.9650324986144002,
+      "recall": 0.6415340813934014,
+      "f1": 0.7707134521749628,
+      "support": 29855
+    },
+    "swallow_preparation": {
+      "precision": 1.0,
+      "recall": 0.0005181347150259067,
+      "f1": 0.0010357327809425167,
+      "support": 5790
+    },
+    "swallow_reflex": {
+      "precision": 0.19382022471910113,
+      "recall": 0.12825278810408922,
+      "f1": 0.15436241610738255,
+      "support": 538
+    },
+    "cough": {
+      "precision": 0.012048192771084338,
+      "recall": 0.038461538461538464,
+      "f1": 0.01834862385321101,
+      "support": 52
+    },
+    "speech": {
+      "precision": 0.23828920570264767,
+      "recall": 0.030524393425515262,
+      "f1": 0.05411655874190564,
+      "support": 3833
+    }
+  },
+  "multiclass_brier": 0.4819331405815401,
+  "total_windows": 51371,
+  "eligible_windows": 40068,
+  "eligible_fraction": 0.7799731365945767,
+  "coverage_scope": "confidence acceptance conditional on valid homogeneous labelled windows",
+  "coverage_among_eligible_windows": 0.5206898272936009,
+  "accepted_fraction_all_windows": 0.4061240777870783,
+  "partition": "test",
+  "exclusions": {
+    "invalid_annotation": 5529,
+    "mixed_label_window": 5774
+  },
+  "synthetic_only": false,
+  "model_digest": "5c120707225ffb75353f4d8f4b60504603fafdb88052b7e469897d99ef42134b",
+  "classifier_seconds": 2.275767292128876,
+  "classifier_ms_per_window": 0.05679762633844654,
+  "limitations": [
+    "homogeneous labelled windows only; transition windows excluded",
+    "source_null is not confirmed rest",
+    "no tongue press or pressure-quality labels",
+    "uncalibrated probabilities; no unknown-muscle detection guarantee",
+    "quality screen does not independently establish contact or absence of clipping",
+    "source annotations do not independently prove exercise correctness"
+  ]
+}

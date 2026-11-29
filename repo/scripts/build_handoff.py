@@ -79,7 +79,7 @@ def build(destination):
     (checks / "tests.log").write_text(process.stdout + process.stderr)
     if process.returncode:
         raise RuntimeError("test suite failed; see checks/tests.log")
-    test_count = sum(int(item.get("tests", "0")) for item in ET.parse(checks / "tests.xml").getroot().iter("testsuite"))
+    test_count = sum(int(item.get("tests", "0")) - int(item.get("skipped", "0")) for item in ET.parse(checks / "tests.xml").getroot().iter("testsuite"))
     packages = {name: version(name) for name in ("numpy", "scipy", "scikit-learn", "matplotlib", "pytest", "joblib", "threadpoolctl")}
     (destination / "requirements-tested.txt").write_text("\n".join(f"{name}=={value}" for name, value in packages.items()) + "\n")
     git = subprocess.run(["git", "rev-parse", "HEAD"], cwd=SOURCE, capture_output=True, text=True)
@@ -124,7 +124,7 @@ Recorder/crash evidence was tested on the POSIX platform listed in environment.j
 From this directory, with the tested Python version and listed dependencies:
 
 ```sh
-uv sync --directory repo --frozen --all-extras
+uv sync --directory repo --frozen --extra test --extra plot --extra bench
 repo/.venv/bin/python repo/scripts/verify_handoff.py .
 # Activate repo/.venv before running the remaining python commands.
 python3 -m arc validate-session evidence/sample-session

@@ -1,0 +1,32 @@
+{
+  "tp": 7,
+  "fp": 252,
+  "fn": 115,
+  "reference_events": 122,
+  "predicted_events": 259,
+  "censored_reference_events": 1,
+  "excluded_predictions": 1,
+  "scored_decision_seconds": 4571.614999999999,
+  "precision": 0.02702702702702703,
+  "recall": 0.05737704918032787,
+  "mean_absolute_recording_count_error": 1.0231481481481481,
+  "matched_onset_mae_s": 0.45771428571428585,
+  "matched_offset_mae_s": 0.1322857142857143,
+  "scope": "held-out source swallow_reflex events; not palate-press reps; causal output after feature-window end",
+  "iou_threshold": 0.3,
+  "min_event_duration_s": 0,
+  "gap_merge_s": 0,
+  "model_digest": "5c120707225ffb75353f4d8f4b60504603fafdb88052b7e469897d99ef42134b",
+  "limitations": [
+    "unknown annotations, acquisition gaps and output-edge events censored symmetrically",
+    "confidence abstention is a missed opportunity, not an acquisition exclusion",
+    "source labels do not establish independent clinical ground truth",
+    "no exercise correctness or clinical apnea claim"
+  ],
+  "audit_implementation_sha256": {
+    "arc/activity.py": "76a3de30520f3f8a4a818d0e61bdcf33ced4aefe064583a1346a7b2480cf7411",
+    "arc/activity_events.py": "112ffc5eefa72b064edaa91f1bc2297c5c7e366e4e528eeca745fbde244461e1",
+    "arc/transfer.py": "f044bd13feaeeb91f986f0a514ca42acc6e9e141055be0c2165bd0f981dbe001"
+  },
+  "total_runtime_s": 326.8680439160671
+}

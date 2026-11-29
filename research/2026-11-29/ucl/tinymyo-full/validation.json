@@ -1,0 +1,114 @@
+{
+  "windows": 27254,
+  "coverage": 0.43663315476627285,
+  "accuracy_counting_abstention_wrong": 0.35238864019960375,
+  "argmax_accuracy": 0.5078520584134439,
+  "selective_accuracy": 0.8070588235294117,
+  "macro_f1_counting_abstention_missed": 0.19772874893420345,
+  "confusion_labels": [
+    "abstain",
+    "source_null",
+    "swallow_preparation",
+    "swallow_reflex",
+    "cough",
+    "speech"
+  ],
+  "confusion_matrix": [
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      8659,
+      9077,
+      0,
+      207,
+      63,
+      642
+    ],
+    [
+      3600,
+      492,
+      3,
+      118,
+      67,
+      199
+    ],
+    [
+      497,
+      49,
+      0,
+      99,
+      5,
+      8
+    ],
+    [
+      9,
+      0,
+      0,
+      3,
+      0,
+      0
+    ],
+    [
+      2589,
+      377,
+      0,
+      54,
+      12,
+      425
+    ]
+  ],
+  "per_class": {
+    "source_null": {
+      "precision": 0.9081540770385192,
+      "recall": 0.48675461175461177,
+      "f1": 0.6338023251754356,
+      "support": 18648
+    },
+    "swallow_preparation": {
+      "precision": 1.0,
+      "recall": 0.0006697923643670462,
+      "f1": 0.0013386880856760374,
+      "support": 4479
+    },
+    "swallow_reflex": {
+      "precision": 0.20582120582120583,
+      "recall": 0.15045592705167174,
+      "f1": 0.17383669885864794,
+      "support": 658
+    },
+    "cough": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 12
+    },
+    "speech": {
+      "precision": 0.33359497645211933,
+      "recall": 0.12293896442001735,
+      "f1": 0.17966603255125765,
+      "support": 3457
+    }
+  },
+  "multiclass_brier": 0.5950399023747515,
+  "total_windows": 39407,
+  "eligible_windows": 27254,
+  "eligible_fraction": 0.691603014692821,
+  "coverage_scope": "confidence acceptance conditional on valid homogeneous labelled windows",
+  "coverage_among_eligible_windows": 0.43663315476627285,
+  "accepted_fraction_all_windows": 0.30197680615119143,
+  "exclusions": {
+    "invalid_annotation": 6068,
+    "mixed_label_window": 6085
+  },
+  "train_exclusions": {
+    "invalid_annotation": 18825,
+    "mixed_label_window": 22410
+  },
+  "confidence_threshold": 0.4
+}

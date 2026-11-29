@@ -124,3 +124,10 @@ def test_scoring_uses_existing_pipeline_saves_sibling_and_surfaces_mismatch(serv
 def test_non_loopback_bind_refused(tmp_path):
     with pytest.raises(ValueError, match="loopback"):
         viewer.create_server(tmp_path, host="0.0.0.0")
+
+
+def test_model_loader_rejects_nonobject_json(tmp_path):
+    path = tmp_path / "bad.json"
+    path.write_text("[]")
+    with pytest.raises(ValueError, match="JSON object"):
+        viewer.load_model(path)

@@ -1,0 +1,40 @@
+{
+  "source": "https://kcl.figshare.com/articles/dataset/33952399",
+  "license": "CC-BY-4.0",
+  "archive_sha256": "91bd8bd422991f7bb21fb2d61e5c8427d8d253d719697450197595f3706a661b",
+  "manifest_sha256": "4d3340e3b26266cd029e6e16320947823b45cfced7b786b9729dcf7539c70384",
+  "seed": 42,
+  "classes": [
+    "Fluid",
+    "Solid",
+    "Saliva",
+    "Cough",
+    "ThroatClearing"
+  ],
+  "label_scope": "event-centred clip activity only",
+  "source_units": "unknown; no uV conversion asserted",
+  "input": "upper/suprahyoid EMG only",
+  "transform": "20kHz40001 -> resample_poly(1,10,kaiser5,constant)4001 -> remove last endpoint -> four1000-sample windows -> average feature vectors",
+  "features": [
+    "suprahyoid.rms_source_units",
+    "suprahyoid.mav_source_units",
+    "suprahyoid.waveform_length_source_units_per_s",
+    "suprahyoid.rms_slope_source_units_per_s"
+  ],
+  "output_available_after_s": 2.0,
+  "model": {
+    "n_estimators": 200,
+    "max_depth": 8,
+    "min_samples_leaf": 2,
+    "class_weight": "balanced",
+    "random_state": 42
+  },
+  "model_selection": "fixed model; validation reported separately, test not used for fitting or selection",
+  "limitations": [
+    "curated PASS event clips exclude continuous background",
+    "no rest/noise/palate-press labels",
+    "no onset/offset, rep accuracy or clinical quality claim",
+    "physical units and exact electrode geometry unverified",
+    "cross-dataset participant overlap unknown; not pooled with UCL"
+  ]
+}

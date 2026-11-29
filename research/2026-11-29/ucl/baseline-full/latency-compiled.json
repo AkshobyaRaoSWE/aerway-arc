@@ -1,0 +1,12 @@
+{
+  "platform": "macOS-27.2-arm64-arm-64bit",
+  "model_initialization_ms": 99.81020796112716,
+  "repeats": 100,
+  "median_ms": 7.612500572577119,
+  "p95_ms": 7.833810884039849,
+  "scope": "500ms actualheldoutwindow features+compiledimmutableforest; excludesBLE/UI/storage/phone",
+  "sample_start_s": 0,
+  "sample_end_s": 0.5,
+  "window_ms": 500,
+  "hop_ms": 100
+}

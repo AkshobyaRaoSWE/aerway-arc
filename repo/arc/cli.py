@@ -6,7 +6,7 @@ import sys
 
 import numpy as np
 
-from .dataset import DEFAULTS, load_manifest, write_json
+from .dataset import DEFAULTS, fingerprint, load_manifest, write_json
 from .evaluation import extract_events, make_splits
 from .pipeline import evaluate, load_model, predict, train
 from .session import Session, recover_session, write_session
@@ -65,6 +65,22 @@ def main(argv=None):
     scoring.add_argument("--model", required=True)
     scoring.add_argument("--partition", choices=["validation", "test"], default="test")
     scoring.add_argument("--output", required=True)
+    activity_fit = commands.add_parser("train-activity", help="public swallowing/confound benchmark, not pressure correctness")
+    activity_fit.add_argument("manifest")
+    activity_fit.add_argument("--splits", required=True)
+    activity_fit.add_argument("--output", required=True)
+    activity_eval = commands.add_parser("evaluate-activity", help="evaluate frozen activity model on held-out participants")
+    activity_eval.add_argument("manifest")
+    activity_eval.add_argument("--model", required=True)
+    activity_eval.add_argument("--output", required=True)
+    activity_predict = commands.add_parser("predict-activity", help="score compatible saved EMG with public activity model")
+    activity_predict.add_argument("session")
+    activity_predict.add_argument("--model", required=True)
+    activity_predict.add_argument("--output", required=True)
+    repetitions = commands.add_parser("count-repetitions", help="count independently labelled nonoverlapping decisions; not press quality")
+    repetitions.add_argument("decisions")
+    repetitions.add_argument("--output", required=True)
+    repetitions.add_argument("--rules", required=True)
     check = commands.add_parser("selfcheck", help="synthetic software test, never clinical validation")
     check.add_argument("--output", required=True)
     args = parser.parse_args(argv)
@@ -146,6 +162,28 @@ def main(argv=None):
                       "event_target": rules["threshold_target"], "events": events, "predictions": rows}
             write_json(args.output, result)
             result = {"output": str(Path(args.output).resolve()), "prediction_bins": len(rows), "candidate_events": len(events)}
+        elif args.command == "train-activity":
+            from . import activity
+            model = activity.train(load_manifest(args.manifest), json.loads(Path(args.splits).read_text()), args.output)
+            result = {"model": str(Path(args.output) / "model.json"), "classes": model["classes"],
+                      "pressure_correctness": False}
+        elif args.command == "evaluate-activity":
+            from . import activity
+            result = activity.evaluate(load_manifest(args.manifest), json.loads(Path(args.model).read_text()))
+            write_json(args.output, result)
+        elif args.command == "predict-activity":
+            from . import activity
+            model = json.loads(Path(args.model).read_text())
+            result = {"task": "public_activity", "synthetic_only": model["synthetic_only"],
+                      "model_digest": fingerprint(model), "predictions": list(activity.predict(Session(args.session), model)),
+                      "pressure_correctness": False, "palate_press_supported": False}
+            write_json(args.output, result)
+            result = {"output": args.output, "windows": len(result["predictions"])}
+        elif args.command == "count-repetitions":
+            from .repetitions import count_repetitions
+            rows = json.loads(Path(args.decisions).read_text())
+            result = count_repetitions(rows, **json.loads(Path(args.rules).read_text()))
+            write_json(args.output, result)
         elif args.command == "evaluate":
             result = evaluate(load_manifest(args.manifest), load_model(args.model), args.partition)
             write_json(args.output, result)

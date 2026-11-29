@@ -1,0 +1,25 @@
+{
+  "platform": "macOS-27.2-arm64-arm-64bit",
+  "processor": "arm64",
+  "device": "cpu",
+  "torch_threads": 1,
+  "packages": {
+    "torch": "2.15.0",
+    "timm": "1.0.26",
+    "safetensors": "0.7.0",
+    "einops": "0.8.2"
+  },
+  "scope": "preprocessing, frozen encoder and compiled JSON forest head on one actual held-out window",
+  "repeats": 100,
+  "median_ms": 9.875082992948592,
+  "p95_ms": 10.64463957445696,
+  "window_duration_ms": 500,
+  "hop_ms": 100,
+  "sample_start_s": 0.0,
+  "excludes": [
+    "BLE transport",
+    "recording persistence",
+    "UI",
+    "phone or board execution"
+  ]
+}

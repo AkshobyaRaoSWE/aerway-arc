@@ -1,7 +1,7 @@
 {
   "python": "3.12.13",
   "platform": "macOS-27.2-arm64-arm-64bit",
-  "source_dirty": true,
+  "source_dirty": false,
   "packages": {
     "numpy": "2.4.6",
     "scipy": "1.18.0",
@@ -11,6 +11,14 @@
     "joblib": "1.6.0",
     "threadpoolctl": "3.8.0"
   },
-  "source_commit": "49ee28ee352cd0882de29ccc93900fb312cea403",
-  "tests_passed": 203
+  "source_commit": "9e592b2332b6562698fd13c35eef9461a085811b",
+  "tests_passed": 263,
+  "tests_skipped": 1,
+  "public_data_reports": "research/2026-11-29",
+  "unique_tests_exercised": 264,
+  "optional_checkpoint_suite": {
+    "passed": 10,
+    "skipped": 0
+  },
+  "fresh_pinned_bench_install_verified": true
 }

@@ -1,0 +1,26 @@
+{
+  "tp": 13,
+  "fp": 215,
+  "fn": 109,
+  "reference_events": 122,
+  "predicted_events": 228,
+  "censored_reference_events": 1,
+  "excluded_predictions": 0,
+  "scored_decision_seconds": 4571.614999999999,
+  "precision": 0.05701754385964912,
+  "recall": 0.10655737704918032,
+  "mean_absolute_recording_count_error": 1.0185185185185186,
+  "matched_onset_mae_s": 0.5142692307692313,
+  "matched_offset_mae_s": 0.049230769230769106,
+  "scope": "held-out source swallow_reflex events; not palate-press reps; causal output after feature-window end",
+  "iou_threshold": 0.3,
+  "min_event_duration_s": 0,
+  "gap_merge_s": 0,
+  "model_digest": "0e5c8df431de78b063cd8de816fc0567ccf30b80acae98a521be9e37e208dc03",
+  "limitations": [
+    "unknown annotations, acquisition gaps and output-edge events censored symmetrically",
+    "confidence abstention is a missed opportunity, not an acquisition exclusion",
+    "source labels do not establish independent clinical ground truth",
+    "no exercise correctness or clinical apnea claim"
+  ]
+}

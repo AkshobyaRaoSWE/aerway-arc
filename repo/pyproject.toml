@@ -13,6 +13,7 @@ dependencies = ["numpy==2.4.6", "scipy==1.18.0", "scikit-learn==1.9.0"]
 test = ["pytest==9.1.1"]
 plot = ["matplotlib==3.10.9"]
 bench = ["bleak==3.1.0"]
+transfer = ["torch==2.15.0", "timm==1.0.26", "safetensors==0.7.0", "einops==0.8.2"]
 
 [project.scripts]
 arc = "arc.cli:main"
@@ -21,7 +22,7 @@ arc = "arc.cli:main"
 include = ["arc*"]
 
 [tool.setuptools.package-data]
-arc = ["viewer.html"]
+arc = ["viewer.html", "vendor/LICENSE-TinyMyo", "vendor/NOTICE-TinyMyo"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

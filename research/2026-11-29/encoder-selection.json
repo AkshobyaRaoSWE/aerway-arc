@@ -1,0 +1,27 @@
+{
+  "selected": "baseline-full",
+  "decision_basis": "baseline strictly higher validation macro-F1 and coverage on identical eligible windows",
+  "test_results_used_for_selection": false,
+  "transfer_test_report_read_at_decision": false,
+  "comparison": {
+    "baseline-full": {
+      "validation_sha256": "58e8e644c42913bc890135725a81d95288c781ad59b230d13d3a22d7283a5a4b",
+      "windows": 27254,
+      "coverage": 0.6077273060835107,
+      "selective_accuracy": 0.8055907746181248,
+      "macro_f1_counting_abstention_missed": 0.3283312264339684,
+      "argmax_accuracy": 0.6205694576942834,
+      "confidence_threshold": 0.47000000000000003
+    },
+    "tinymyo-full": {
+      "validation_sha256": "1be4dfe01e21e985d60f6be6a955721a4e188038b92b6d5803dcaddb60de27b8",
+      "windows": 27254,
+      "coverage": 0.43663315476627285,
+      "selective_accuracy": 0.8070588235294117,
+      "macro_f1_counting_abstention_missed": 0.19772874893420345,
+      "argmax_accuracy": 0.5078520584134439,
+      "confidence_threshold": 0.4
+    }
+  },
+  "scope": "public activity classes only; no pressure-quality or palate-press claim"
+}

@@ -5,18 +5,22 @@ Executable research baselines for two separate targets:
 - **Awake:** reference-defined hold probability from calibrated regional EMG; optional six-axis motion. Random forest plus amplitude-threshold comparator.
 - **Night:** respiratory-event candidate probability from mono microphone audio. MFCC/energy features plus logistic regression.
 
-Neither model is clinically trained or validated. No participant recordings were supplied. Synthetic fixtures test software behavior only. Live coaching remains disabled; outputs do not diagnose OSA, calculate clinical AHI, assess treatment benefit, or prescribe exercises.
+Neither model is clinically trained or validated. Public UCL and KCL recordings were evaluated; no local hardware recordings were supplied. Synthetic fixtures test software behavior only. Live coaching remains disabled; outputs do not diagnose OSA, calculate clinical AHI, assess treatment benefit, or prescribe exercises.
 
 Architecture and readiness gates: [PDF](docs/architecture.pdf) · [HTML source](docs/architecture.html).
+
+## Public EMG result
+
+[Actual results and readiness](docs/public-data-results.md): UCL held-out macro F1 0.276 for handcrafted RF versus 0.200 for frozen TinyMyo + RF. KCL clip baseline macro F1 0.341 on seven held-out participants. Neither establishes reliable tongue-press recognition. Public datasets lack a palate-press class. [Selected montage](docs/montage-decision.md) and [local collection protocol](docs/local-collection-protocol.md) define the next hardware experiment.
 
 ## Run
 
 Pinned Python 3.12.13 and dependencies, including BLE, plotting and dataset inspection. Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then from this directory:
 
 ```sh
-uv sync --frozen --all-extras
-uv run --frozen --all-extras pytest -q
-uv run --frozen --all-extras arc selfcheck --output runs/synthetic-check
+uv sync --frozen --extra test --extra plot --extra bench
+uv run --frozen --extra test --extra plot --extra bench pytest -q
+uv run --frozen --extra test --extra plot --extra bench arc selfcheck --output runs/synthetic-check
 ```
 
 `uv.lock` pins transitive dependencies and hashes; `.python-version` selects the tested interpreter. `uv sync` installs it when needed. Do not regenerate the lock to install. Other operating systems have not yet been exercised.
@@ -26,16 +30,16 @@ uv run --frozen --all-extras arc selfcheck --output runs/synthetic-check
 The [packet contract](docs/packet-contract.md) remains a draft until Aarav and Sathvik confirm actual firmware fields, UUIDs, channel wiring, scaling and rates. The receiver refuses an unconfirmed contract. No coordination or hardware agreement is claimed.
 
 ```sh
-uv run --frozen --all-extras arc capture-ble local-data/bench-001 --contract local-data/confirmed-contract.json --metadata local-data/bench-metadata.json --address DEVICE --duration-s 300
-uv run --frozen --all-extras arc view local-data/bench-001
-uv run --frozen --all-extras arc replay-session local-data/bench-001 --output runs/bench-replay
+uv run --frozen --extra test --extra plot --extra bench arc capture-ble local-data/bench-001 --contract local-data/confirmed-contract.json --metadata local-data/bench-metadata.json --address DEVICE --duration-s 300
+uv run --frozen --extra test --extra plot --extra bench arc view local-data/bench-001
+uv run --frozen --extra test --extra plot --extra bench arc replay-session local-data/bench-001 --output runs/bench-replay
 ```
 
 Start the view in a second terminal after the first checkpoint exists to watch acquisition. Saved sessions support scrubbing, replay, explicit gaps and channel units. Add `--model MODEL.json` for offline scoring with an input-compatible model. Existing synthetic weights cannot score real recordings. No validated real model is available yet.
 
 Bench signals first. USB tether only with body electrodes disconnected. Live coaching stays off. Real awake training requires approved pressure-reference rules, calibrated hardware and verified timing.
 
-PSG-Audio access, actual one-recording inspection and unresolved alignment: [dataset evidence](docs/psg-audio.md). No participant-held-out real-data result exists yet. Model architecture remains unchanged.
+PSG-Audio access, actual one-recording inspection and unresolved alignment: [dataset evidence](docs/psg-audio.md). No participant-held-out night-audio result exists yet. Night model architecture remains unchanged.
 
 Selfcheck creates explicit synthetic recordings, freezes person-level splits, trains both baselines, selects thresholds using validation participants, exports JSON models, reloads them, evaluates held-out participants, and verifies abstention. Outputs refuse overwriting an existing run.
 
@@ -158,3 +162,26 @@ Counts per recording hour are not clinical AHI. False interruption counts are no
 5. A compact log-mel CNN + bidirectional GRU with 20 s context is a **future offline comparison**, not implemented or justified as superior. Build it only after permitted data and baseline errors show what needs improvement.
 
 No cloud service, phone runtime, neural placeholder, simulated clinical claim, or automatic exercise recommendation is included.
+
+
+## Dedicated movement recognizer (research work in progress)
+
+Selected acquisition target: [SUB-MIDLINE-1](docs/montage-decision.md), one bipolar mixed submental/suprahyoid channel, native 2 kHz. [Local collection protocol](docs/local-collection-protocol.md) separates movement identity from pressure-defined correctness and keeps human connection gated on qualified hardware.
+
+The separate public-activity task preserves UCL's five source classes: source null, swallow preparation, swallow reflex, cough and speech. Null is not confirmed rest. These data contain no verified palate-press class. The existing binary awake and night models remain separate.
+
+```sh
+.venv/bin/python scripts/import_ucl_emg.py local-data/ucl-swallowing/source.zip local-data/ucl-sessions
+.venv/bin/python -m arc split local-data/ucl-sessions/manifest.json --output runs/ucl-splits.json
+.venv/bin/python -m arc train-activity local-data/ucl-sessions/manifest.json --splits runs/ucl-splits.json --output runs/ucl-baseline
+.venv/bin/python -m arc evaluate-activity local-data/ucl-sessions/manifest.json --model runs/ucl-baseline/model.json --output runs/ucl-baseline/test.json
+.venv/bin/python -m arc view SESSION --model runs/ucl-baseline/model.json
+```
+
+The activity baseline reuses RMS, MAV, waveform-length and RMS-slope features with the existing 200-tree/depth-8 forest configuration. It excludes calibrated-relative-RMS because the public archive does not establish an available-at-acquisition calibration reference. It retains the documented raw acquisition bandwidth; it does not claim the proposed local deployment filter has been validated. Participant IDs are frozen before windowing. Training uses homogeneous 500 ms source-labelled windows at 100 ms hops; mixed-label and invalid windows are reported as exclusions.
+
+Confidence is an uncalibrated forest vote. A predeclared engineering rule chooses maximum validation coverage at >=80% selective accuracy, or abstains entirely when unavailable. This is not a clinical acceptance threshold; test reports include accuracy counting abstention as wrong and the excluded-window scope.
+
+Optional transfer research requires `uv sync --frozen --extra test --extra plot --extra bench --extra transfer`. The transfer extra is intentionally excluded from normal bench installation. Frozen pretrained weights stay in ignored local storage; read [transfer assessment](docs/transfer-assessment.md) before redistribution. No pressure-quality score, live coaching, phone deployment or real-hardware performance is implied.
+
+`arc count-repetitions DECISIONS.json --rules RULES.json --output REPORT.json` handles ordered nonoverlapping decision bins with explicit target/release classes and temporal rules. It rejects overlap, requires a confirmed release before arming, and cancels incomplete presses on invalid input/gaps/confounds. UCL activity outputs have neither verified press nor rest classes and cannot drive a validated press counter. Counter fixture tests are software checks, not rep-count accuracy evidence.

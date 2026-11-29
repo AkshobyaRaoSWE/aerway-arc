@@ -1,0 +1,5 @@
+TinyMyo.py, unmodified from BioFoundation/models/TinyMyo.py
+Source: https://github.com/pulp-bio/BioFoundation/blob/d4484feccf62eeec666380cb55b5d5b1d517cd71/models/TinyMyo.py
+Copyright (C) 2025-2026 ETH Zurich, Switzerland.
+Apache-2.0 source license is included as LICENSE-TinyMyo.
+Pretrained model weights are NOT included and have separate CC BY-ND 4.0 terms.

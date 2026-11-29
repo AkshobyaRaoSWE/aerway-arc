@@ -1,6 +1,14 @@
 # Arc implementation review bundle
 
-All recordings and model outputs here are SYNTHETIC SOFTWARE EVIDENCE. No human data, clinical accuracy or completed hardware validation is claimed.
+The `evidence/` recordings and models are SYNTHETIC SOFTWARE EVIDENCE. The `research/2026-11-29/` reports contain actual public-data held-out evaluations. Raw participant recordings, pretrained weights and adapted heads are excluded. No clinical accuracy or completed hardware validation is claimed.
+
+## Real public EMG results
+
+[Results and next gates](repo/docs/public-data-results.md) · [Selected sensing montage](repo/docs/montage-decision.md) · [Machine-readable reports](research/2026-11-29/)
+
+UCL held-out macro F1: handcrafted RF **0.276**, frozen TinyMyo + RF **0.200**. KCL separate five-class clip baseline: **0.341**. Neither establishes reliable tongue-press recognition. No local boards or under-chin recordings are available.
+
+![Held-out confusion matrices](research/2026-11-29/confusion.png)
 
 ## Hardware-arrival update
 
@@ -8,7 +16,7 @@ All recordings and model outputs here are SYNTHETIC SOFTWARE EVIDENCE. No human 
 - [BLE packet contract and acceptance checks](repo/docs/packet-contract.md). Firmware agreement and hardware tests remain pending.
 - [PSG-Audio access and ingestion findings](repo/docs/psg-audio.md). Real audio/events inspected locally; alignment remains unvalidated, so no real-data baseline performance is claimed.
 
-No larger model or live coaching added. Real awake training stays gated on approved reference protocol and calibrated hardware. Human recordings are excluded from this repository.
+A frozen pretrained comparison was evaluated; live coaching remains disabled. Real awake training stays gated on approved reference protocol and calibrated hardware. Human recordings are excluded from this repository.
 
 ## Inspect
 
@@ -29,7 +37,7 @@ Recorder/crash evidence was tested on the POSIX platform listed in environment.j
 From this directory, with the tested Python version and listed dependencies:
 
 ```sh
-uv sync --directory repo --frozen --all-extras
+uv sync --directory repo --frozen --extra test --extra plot --extra bench
 repo/.venv/bin/python repo/scripts/verify_handoff.py .
 # Activate repo/.venv before running the remaining python commands.
 python3 -m arc validate-session evidence/sample-session

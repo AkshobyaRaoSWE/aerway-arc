@@ -1,0 +1,231 @@
+{
+  "schema_version": 1,
+  "participants": 38,
+  "visits": 41,
+  "clips": 4053,
+  "split_participant_counts": {
+    "validation": 7,
+    "test": 7,
+    "train": 24
+  },
+  "protocol": {
+    "source": "https://kcl.figshare.com/articles/dataset/33952399",
+    "license": "CC-BY-4.0",
+    "archive_sha256": "91bd8bd422991f7bb21fb2d61e5c8427d8d253d719697450197595f3706a661b",
+    "manifest_sha256": "4d3340e3b26266cd029e6e16320947823b45cfced7b786b9729dcf7539c70384",
+    "seed": 42,
+    "classes": [
+      "Fluid",
+      "Solid",
+      "Saliva",
+      "Cough",
+      "ThroatClearing"
+    ],
+    "label_scope": "event-centred clip activity only",
+    "source_units": "unknown; no uV conversion asserted",
+    "input": "upper/suprahyoid EMG only",
+    "transform": "20kHz40001 -> resample_poly(1,10,kaiser5,constant)4001 -> remove last endpoint -> four1000-sample windows -> average feature vectors",
+    "features": [
+      "suprahyoid.rms_source_units",
+      "suprahyoid.mav_source_units",
+      "suprahyoid.waveform_length_source_units_per_s",
+      "suprahyoid.rms_slope_source_units_per_s"
+    ],
+    "output_available_after_s": 2.0,
+    "model": {
+      "n_estimators": 200,
+      "max_depth": 8,
+      "min_samples_leaf": 2,
+      "class_weight": "balanced",
+      "random_state": 42
+    },
+    "model_selection": "fixed model; validation reported separately, test not used for fitting or selection",
+    "limitations": [
+      "curated PASS event clips exclude continuous background",
+      "no rest/noise/palate-press labels",
+      "no onset/offset, rep accuracy or clinical quality claim",
+      "physical units and exact electrode geometry unverified",
+      "cross-dataset participant overlap unknown; not pooled with UCL"
+    ]
+  },
+  "results": {
+    "validation": {
+      "clips": 723,
+      "accuracy": 0.31258644536652835,
+      "macro_f1": 0.31041960844359134,
+      "macro_recall": 0.3141176947367383,
+      "per_class": {
+        "Fluid": {
+          "precision": 0.2727272727272727,
+          "recall": 0.38028169014084506,
+          "f1-score": 0.3176470588235294,
+          "support": 142.0
+        },
+        "Solid": {
+          "precision": 0.2702702702702703,
+          "recall": 0.21428571428571427,
+          "f1-score": 0.23904382470119523,
+          "support": 140.0
+        },
+        "Saliva": {
+          "precision": 0.352,
+          "recall": 0.2634730538922156,
+          "f1-score": 0.3013698630136986,
+          "support": 167.0
+        },
+        "Cough": {
+          "precision": 0.358974358974359,
+          "recall": 0.3181818181818182,
+          "f1-score": 0.3373493975903614,
+          "support": 132.0
+        },
+        "ThroatClearing": {
+          "precision": 0.32558139534883723,
+          "recall": 0.39436619718309857,
+          "f1-score": 0.35668789808917195,
+          "support": 142.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          54,
+          15,
+          34,
+          5,
+          34
+        ],
+        [
+          44,
+          30,
+          31,
+          10,
+          25
+        ],
+        [
+          67,
+          38,
+          44,
+          3,
+          15
+        ],
+        [
+          16,
+          18,
+          14,
+          42,
+          42
+        ],
+        [
+          17,
+          10,
+          2,
+          57,
+          56
+        ]
+      ],
+      "confidence_status": "uncalibrated random-forest score",
+      "abstention_policy": "none for this fixed clip benchmark",
+      "participant_macro_f1_mean": 0.2918412973200896,
+      "participant_macro_f1_95pct_bootstrap_interval": [
+        0.21296947829244234,
+        0.36683781858600023
+      ],
+      "uncertainty_scope": "1000 participant bootstrap draws of mean per-person macro F1; small held-out cohort",
+      "prediction_seconds": 0.016194374999031425,
+      "milliseconds_per_clip": 0.022398858919822164
+    },
+    "test": {
+      "clips": 790,
+      "accuracy": 0.3569620253164557,
+      "macro_f1": 0.34091365571368304,
+      "macro_recall": 0.36035600375234517,
+      "per_class": {
+        "Fluid": {
+          "precision": 0.24489795918367346,
+          "recall": 0.15,
+          "f1-score": 0.18604651162790697,
+          "support": 160.0
+        },
+        "Solid": {
+          "precision": 0.3574007220216607,
+          "recall": 0.6346153846153846,
+          "f1-score": 0.45727482678983833,
+          "support": 156.0
+        },
+        "Saliva": {
+          "precision": 0.3125,
+          "recall": 0.21341463414634146,
+          "f1-score": 0.2536231884057971,
+          "support": 164.0
+        },
+        "Cough": {
+          "precision": 0.4661016949152542,
+          "recall": 0.34375,
+          "f1-score": 0.39568345323741005,
+          "support": 160.0
+        },
+        "ThroatClearing": {
+          "precision": 0.372972972972973,
+          "recall": 0.46,
+          "f1-score": 0.41194029850746267,
+          "support": 150.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          24,
+          54,
+          41,
+          16,
+          25
+        ],
+        [
+          15,
+          99,
+          30,
+          11,
+          1
+        ],
+        [
+          20,
+          86,
+          35,
+          4,
+          19
+        ],
+        [
+          20,
+          11,
+          3,
+          55,
+          71
+        ],
+        [
+          19,
+          27,
+          3,
+          32,
+          69
+        ]
+      ],
+      "confidence_status": "uncalibrated random-forest score",
+      "abstention_policy": "none for this fixed clip benchmark",
+      "participant_macro_f1_mean": 0.304814146029304,
+      "participant_macro_f1_95pct_bootstrap_interval": [
+        0.17392668870081934,
+        0.46154225263721965
+      ],
+      "uncertainty_scope": "1000 participant bootstrap draws of mean per-person macro F1; small held-out cohort",
+      "prediction_seconds": 0.016849250067025423,
+      "milliseconds_per_clip": 0.021328164641804332
+    }
+  },
+  "timing": {
+    "feature_extraction_seconds": 26.319358582841232,
+    "fit_seconds": 0.6616597080137581,
+    "scope": "local offline benchmark, not phone/board latency",
+    "model_exported": false
+  },
+  "clinical_validation": "none",
+  "raw_signals_and_individual_records_included": false
+}
