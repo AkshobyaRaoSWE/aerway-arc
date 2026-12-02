@@ -5,13 +5,14 @@ import csv
 import hashlib
 import io
 import json
+import math
 from pathlib import Path
 import re
 import time
 import zipfile
 
 import numpy as np
-from scipy.io import loadmat
+from scipy.io import loadmat, whosmat
 from scipy.signal import resample_poly
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
@@ -62,6 +63,20 @@ def clip_windows(raw, row):
     if not isinstance(raw, bytes) or not 0 < len(raw) <= 4_000_000:
         raise ValueError("MAT clip outside four MB limit")
     try:
+        # A small compressed file can advertise a huge array. Check headers first.
+        headers = whosmat(io.BytesIO(raw))
+        fields = {"data", "sampling_frequency_hz", "column_names", "participant_id", "session_id", "activity"}
+        if len(headers) != len(fields) or {name for name, _, _ in headers} != fields:
+            raise ValueError("MAT fields must be unique and match source schema")
+        for name, shape, kind in headers:
+            if name == "data":
+                if shape != (40001, 3) or kind not in {"double", "single", "int8", "uint8", "int16", "uint16", "int32", "uint32", "int64", "uint64"}:
+                    raise ValueError("MAT data dimensions/type differ from source schema")
+            elif math.prod(shape) > 256:
+                raise ValueError("MAT metadata dimensions exceed source schema bounds")
+    except (TypeError, OSError) as exc:
+        raise ValueError("invalid MATLAB clip header") from exc
+    try:
         mat = loadmat(io.BytesIO(raw), simplify_cells=True)
     except (ValueError, TypeError, OSError) as exc:
         raise ValueError("invalid MATLAB clip") from exc
@@ -88,6 +103,8 @@ def clip_windows(raw, row):
 
 def clip_features(windows):
     """Same four baseline metrics, explicitly in unknown source units, pooled per clip."""
+    if np.iscomplexobj(windows):
+        raise ValueError("real-valued EMG windows required")
     x = np.asarray(windows, dtype=float)
     if x.shape != (4, 1000, 1) or not np.isfinite(x).all():
         raise ValueError("four finite 500 ms one-channel windows required")

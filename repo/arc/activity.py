@@ -22,6 +22,8 @@ NAMES = ['submental.rms_uV', 'submental.mav_uV', 'submental.waveform_length_uV_p
 
 
 def features(windows):
+    if np.iscomplexobj(windows):
+        raise ValueError('real-valued activity windows required')
     x = np.asarray(windows, dtype=np.float64)
     if x.ndim != 3 or x.shape[1:] != (WINDOW, 1) or not np.isfinite(x).all():
         raise ValueError('activity features require finite [N,1000,1] windows in uV')
@@ -212,6 +214,8 @@ class CompiledForest:
                                                      ('probabilities', np.float64))) for tree in model['trees'])
 
     def probabilities(self, X):
+        if np.iscomplexobj(X):
+            raise ValueError('real-valued activity features required')
         x = np.asarray(X, dtype=np.float64)
         if x.ndim != 2 or x.shape[1] != self._feature_count or not np.isfinite(x).all():
             raise ValueError('finite activity features must match model contract')

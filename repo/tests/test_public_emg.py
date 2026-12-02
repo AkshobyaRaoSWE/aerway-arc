@@ -55,3 +55,10 @@ def test_changed_archive_rejected_before_writes(tmp_path):
     with pytest.raises(ValueError, match="MD5"):
         import_ucl_archive(archive, tmp_path / "import")
     assert not (tmp_path / "import").exists()
+
+
+@pytest.mark.parametrize("gap", [b"\n", b" \t\n", b"\r\n"])
+def test_blank_source_rows_cannot_compress_sample_clock(gap):
+    raw = b"1,2,3,4,5,0\n" + gap + b"2,2,3,4,5,2\n"
+    with pytest.raises(ValueError, match="blank"):
+        parse_ucl_csv(raw)

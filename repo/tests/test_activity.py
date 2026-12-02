@@ -66,6 +66,14 @@ def runtime_model():
     return model
 
 
+def test_complex_signal_and_features_are_rejected_without_discarding_components():
+    from arc.activity import CompiledForest
+    with pytest.raises(ValueError, match='real-valued'):
+        features(np.ones((1, 1000, 1), dtype=complex) * (1 + 2j))
+    with pytest.raises(ValueError, match='real-valued'):
+        CompiledForest(runtime_model()).probabilities(np.ones((1, 4), dtype=complex) * (1 + 2j))
+
+
 @pytest.mark.parametrize('field,value', [('confidence_threshold',float('nan')),('confidence_threshold',-1),
                                        ('synthetic_only',1),('encoder',{'kind':'unverified'}),
                                        ('dataset_digest','changed')])

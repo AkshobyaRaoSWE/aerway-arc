@@ -55,13 +55,14 @@ class FrozenTinyMyo:
         path = Path(checkpoint)
         if path.stat().st_size != CHECKPOINT_BYTES:
             raise ValueError("TinyMyo checkpoint size differs from pinned release")
-        if hashlib.sha256(path.read_bytes()).hexdigest() != CHECKPOINT_SHA256:
+        checkpoint_bytes = path.read_bytes()
+        if hashlib.sha256(checkpoint_bytes).hexdigest() != CHECKPOINT_SHA256:
             raise ValueError("TinyMyo checkpoint checksum differs from pinned release")
         if type(batch_size) is not int or not 1 <= batch_size <= 256:
             raise ValueError("batch_size must be between 1 and 256")
         try:
             import torch
-            from safetensors.torch import load_file
+            from safetensors.torch import load
             from .vendor.tinymyo import TinyMyo
         except ImportError as exc:
             raise RuntimeError("Install the pinned transfer extra to use TinyMyo") from exc
@@ -71,7 +72,7 @@ class FrozenTinyMyo:
                              n_layer=8, n_head=3, mlp_ratio=4, qkv_bias=True,
                              attn_drop=.1, proj_drop=.1, drop_path=0.,
                              num_classes=0, task="pretraining")
-        state = load_file(str(path), device="cpu")
+        state = load(checkpoint_bytes)
         if not all(key.startswith("model.") for key in state):
             raise ValueError("unexpected TinyMyo checkpoint namespace")
         self.model.load_state_dict({key.removeprefix("model."): value for key, value in state.items()}, strict=True)

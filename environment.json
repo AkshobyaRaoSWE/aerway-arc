@@ -11,11 +11,11 @@
     "joblib": "1.6.0",
     "threadpoolctl": "3.8.0"
   },
-  "source_commit": "9e592b2332b6562698fd13c35eef9461a085811b",
-  "tests_passed": 263,
+  "source_commit": "b7bb64469de7341a3d8f6f9d1efe8a526d48e973",
+  "tests_passed": 288,
   "tests_skipped": 1,
   "public_data_reports": "research/2026-11-29",
-  "unique_tests_exercised": 264,
+  "unique_tests_exercised": 289,
   "optional_checkpoint_suite": {
     "passed": 10,
     "skipped": 0

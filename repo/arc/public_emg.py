@@ -25,6 +25,9 @@ def parse_ucl_csv(raw):
     """Return native columns and preserved labels; five-column files are unlabelled."""
     if not isinstance(raw, bytes) or not raw or len(raw) > MAX_CSV_BYTES:
         raise ValueError("CSV must be nonempty bytes within 128 MiB")
+    # Source row index is the sample clock; loadtxt silently skips empty rows.
+    if any(not line.strip() for line in io.BytesIO(raw)):
+        raise ValueError("blank CSV rows would lose source sample timing")
     try:
         values = np.loadtxt(io.BytesIO(raw), delimiter=",", ndmin=2, comments=None)
     except (ValueError, UnicodeError) as exc:

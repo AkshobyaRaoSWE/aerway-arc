@@ -15,11 +15,11 @@ def row():
                 relative_path="Processed_2s_Clips/HSD001_S1/Fluid/HSD001_S1_Fluid_CLIP0001.mat")
 
 
-def mat(row, **changes):
+def mat(row, compressed=False, **changes):
     x=np.zeros((40001,3));x[:,1]=np.sin(np.arange(40001)*2*np.pi*100/20000)
     data=dict(data=x,sampling_frequency_hz=20000.,column_names=np.array(COLUMNS,dtype=object),
               participant_id=row['participant_id'],session_id=row['session_id'],activity=row['activity'])
-    data.update(changes);b=io.BytesIO();savemat(b,data);return b.getvalue()
+    data.update(changes);b=io.BytesIO();savemat(b,data,do_compression=compressed);return b.getvalue()
 
 
 def test_clip_geometry_and_channel_selection(row):
@@ -61,6 +61,11 @@ def test_clip_metrics_keep_all_classes_and_uncalibrated_status():
     assert r['confidence_status'].startswith('uncalibrated')
 
 
+def test_complex_clip_features_rejected_without_discarding_imaginary_signal():
+    with pytest.raises(ValueError, match='real-valued'):
+        clip_features(np.ones((4, 1000, 1), dtype=complex) * (1 + 2j))
+
+
 def test_public_summary_omits_individual_identifiers_and_raw_content():
     import json
     from arc.kords import public_summary
@@ -76,3 +81,24 @@ def test_public_summary_omits_individual_identifiers_and_raw_content():
     serialized=json.dumps(report)
     assert 'PRIVATE' not in serialized and 'raw_waveform' not in serialized and 'per_participant' not in serialized
     assert report['results']['test']['accuracy']==1.
+
+
+def test_invalid_mat_dimensions_rejected_before_array_loading(row, monkeypatch):
+    import arc.kords as kords
+    raw = mat(row, compressed=True, data=np.zeros((400000, 3)))
+    assert len(raw) < 100_000
+    def forbidden_load(*args, **kwargs):
+        pytest.fail("invalid array dimensions reached allocation")
+    monkeypatch.setattr(kords, 'loadmat', forbidden_load)
+    with pytest.raises(ValueError, match="dimensions"):
+        clip_windows(raw, row)
+
+
+def test_oversized_mat_metadata_rejected_before_array_loading(row, monkeypatch):
+    import arc.kords as kords
+    raw = mat(row, participant_id=np.zeros((1, 1000)))
+    def forbidden_load(*args, **kwargs):
+        pytest.fail("oversized metadata reached allocation")
+    monkeypatch.setattr(kords, 'loadmat', forbidden_load)
+    with pytest.raises(ValueError, match="metadata"):
+        clip_windows(raw, row)

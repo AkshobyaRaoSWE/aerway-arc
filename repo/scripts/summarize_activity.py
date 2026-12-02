@@ -7,6 +7,36 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
 from arc.dataset import write_json
+from arc.activity import CLASSES
+
+
+# Publication is opt-in per field; future diagnostics must stay private by default.
+AGGREGATE_FIELDS = set("""windows coverage accuracy_counting_abstention_wrong argmax_accuracy
+selective_accuracy macro_f1_counting_abstention_missed confusion_labels confusion_matrix
+multiclass_brier total_windows eligible_windows eligible_fraction coverage_scope
+coverage_among_eligible_windows accepted_fraction_all_windows partition exclusions synthetic_only
+model_digest classifier_seconds classifier_ms_per_window limitations tp fp fn reference_events
+predicted_events censored_reference_events excluded_predictions scored_decision_seconds precision
+recall mean_absolute_recording_count_error matched_onset_mae_s matched_offset_mae_s scope
+iou_threshold min_event_duration_s gap_merge_s platform model_initialization_ms repeats median_ms
+p95_ms window_ms hop_ms window_duration_ms device torch_threads packages excludes""".split())
+
+
+def aggregate_report(report):
+    result = {key: value for key, value in report.items()
+              if key in AGGREGATE_FIELDS and not isinstance(value, dict)}
+    for field, allowed in (
+            ('exclusions', {'missing_or_invalid_samples', 'clipped', 'flatline', 'invalid_annotation', 'mixed_label_window'}),
+            ('packages', {'torch', 'timm', 'safetensors', 'einops'})):
+        if field in report:
+            result[field] = {key: value for key, value in report[field].items()
+                             if key in allowed and type(value) in (int, float, str)}
+    if 'per_class' in report:
+        result['per_class'] = {
+            label: {key: value for key, value in values.items()
+                    if key in ('precision', 'recall', 'f1', 'support')}
+            for label, values in report['per_class'].items() if label in CLASSES}
+    return result
 
 
 def main():
@@ -19,14 +49,14 @@ def main():
     runs={}
     for name,folder in [('Handcrafted RF','baseline-full'),('Frozen TinyMyo + RF','tinymyo-full')]:
         directory=root/folder
-        runs[name]={part:json.loads((directory/f'{part}.json').read_text()) for part in ['validation','test']}
+        runs[name]={part:aggregate_report(json.loads((directory/f'{part}.json').read_text())) for part in ['validation','test']}
         for filename,key in [('latency-compiled.json','latency'),('events-reviewed.json','events')]:
             path = directory/filename
             if key == 'latency' and not path.exists():
                 path = directory/'latency.json'
             if path.exists():
                 data=json.loads(path.read_text())
-                runs[name][key]={k:v for k,v in data.items() if k not in ('sessions','sample_session')}
+                runs[name][key]=aggregate_report(data)
     splits=json.loads((root/'splits.json').read_text())
     summary={'scope':'public UCL swallowing/confound comparison, not palate-press recognition',
              'split_participant_counts':{k:len(v) for k,v in splits.items()},

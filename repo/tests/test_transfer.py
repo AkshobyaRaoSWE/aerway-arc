@@ -46,11 +46,22 @@ def test_wrong_checkpoint_hash_rejected_before_import(tmp_path):
         FrozenTinyMyo(path)
 
 
-def test_real_checkpoint_matches_official_encoder_and_remains_frozen():
+def test_real_checkpoint_matches_official_encoder_and_remains_frozen(tmp_path, monkeypatch):
     checkpoint = os.environ.get("ARC_TINYMYO_CHECKPOINT")
     if not checkpoint:
         pytest.skip("set ARC_TINYMYO_CHECKPOINT to run the genuine checkpoint contract")
-    extractor = FrozenTinyMyo(checkpoint, batch_size=1)
+    from pathlib import Path
+    import arc.vendor.tinymyo as vendor
+    candidate = tmp_path / 'checkpoint.safetensors'
+    candidate.write_bytes(Path(checkpoint).read_bytes())
+    official_constructor = vendor.TinyMyo
+
+    def replace_after_verification(*args, **kwargs):
+        candidate.write_bytes(b'replaced after checksum verification')
+        return official_constructor(*args, **kwargs)
+
+    monkeypatch.setattr(vendor, 'TinyMyo', replace_after_verification)
+    extractor = FrozenTinyMyo(candidate, batch_size=1)
     before = {name: value.detach().clone() for name, value in extractor.model.state_dict().items()}
     pooled = []
     handle = extractor.model.norm.register_forward_hook(lambda module, inputs, output: pooled.append(output.mean(dim=1)))
