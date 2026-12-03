@@ -145,7 +145,8 @@ def test_public_training_split_guard_and_runtime_roundtrip(tmp_path):
     assert report['exclusions']=={'mixed_label_window':16}
     assert list(report['participants'])==['p3']
     rows=list(predict(sessions[-1],model))
-    assert len(rows)==21
+    assert len(rows)==20  # Final feature window has no recorded forward decision interval.
+    assert rows[-1]["decision_end_s"] == sessions[-1].duration_s
     assert all(r['class_label']!='tongue_palate_press' for r in rows)
     model['synthetic_only']=False
     with pytest.raises(ValueError,match='source/montage'):
@@ -169,3 +170,53 @@ def test_compiled_forest_parity_and_immutable_snapshot():
     with pytest.raises(ValueError): forest.probabilities(np.full((1, 4), np.nan))
     with pytest.raises(ValueError): forest.probabilities(np.full((1, 4), 1e100))
     assert forest.probabilities(np.empty((0, 4))).shape == (0, 5)
+
+
+def test_extended_runtime_uses_exact_feature_contract(tmp_path):
+    import copy
+    from arc import activity, activity_features
+    model = runtime_model()
+    model.update(feature_names=activity_features.NAMES, encoder=copy.deepcopy(activity_features.PROVENANCE),
+                 confidence_threshold=0.)
+    activity.validate(model, runtime=True)
+    activity._check_transform(model, activity_features.features)
+    with pytest.raises(ValueError, match='exact feature'):
+        activity._check_transform(model, activity.features)
+    rows = list(activity.predict(recording(tmp_path/'extended', [0]*2000), model))
+    assert len(rows) == 5 and all(r['valid'] for r in rows)
+    model['encoder']['version'] = 'different-transform'
+    with pytest.raises(ValueError, match='contract changed'):
+        activity.validate(model, runtime=True)
+
+
+def test_unknown_activity_algorithm_rejected():
+    from arc.activity import validate
+    model = runtime_model(); model['algorithm'] = 'unverified'
+    with pytest.raises(ValueError, match='unsupported activity algorithm'):
+        validate(model, runtime=True)
+
+
+def test_compiler_rejects_nonobject_model():
+    from arc.activity import compile_model
+    with pytest.raises(ValueError, match='object'):
+        compile_model([])
+
+
+def test_evaluate_dispatches_extended_features_by_default(tmp_path):
+    from arc import activity, activity_features
+    from arc.dataset import dataset_identity
+    sessions = [recording(tmp_path/p, [0]*2000, p) for p in ['p1','p2','p3']]
+    model = runtime_model()
+    model.update(feature_names=activity_features.NAMES, encoder=activity_features.PROVENANCE,
+                 dataset_digest=dataset_identity(sessions), confidence_threshold=0.)
+    assert activity.evaluate(sessions, model)['windows'] == 6
+
+
+def test_offline_predictions_do_not_claim_unrecorded_future(tmp_path):
+    from arc.activity import predict
+    session = recording(tmp_path/'bounded', [0]*2050)
+    model = runtime_model(); model['confidence_threshold'] = 0.
+    rows = list(predict(session, model))
+    assert all(r['decision_start_s'] < r['decision_end_s'] <= session.duration_s for r in rows)
+    exact = recording(tmp_path/'exact', [0]*2000)
+    assert all(r['decision_start_s'] < exact.duration_s for r in predict(exact, model))

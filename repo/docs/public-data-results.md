@@ -1,5 +1,7 @@
 # Public EMG evaluation and delivery status
 
+Follow-up: [December 2 extended-model experiment](activity-improvement.md) improved exploratory test macro F1 to 0.448. The results below preserve the original comparison; neither establishes reliable exercise recognition.
+
 Actual public recordings were ingested and evaluated. Neither model is ready for reliable exercise recognition. No boards or local under-chin recordings are available, as confirmed by the project owner. No control-subject demo, phone execution or clinical validation is claimed.
 
 ## Selected sensing target

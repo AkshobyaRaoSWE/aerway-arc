@@ -12,7 +12,7 @@ from arc.activity import CLASSES
 
 # Publication is opt-in per field; future diagnostics must stay private by default.
 AGGREGATE_FIELDS = set("""windows coverage accuracy_counting_abstention_wrong argmax_accuracy
-selective_accuracy macro_f1_counting_abstention_missed confusion_labels confusion_matrix
+selective_accuracy macro_f1_counting_abstention_missed confidence_threshold ungated_macro_f1 test_status confusion_labels confusion_matrix
 multiclass_brier total_windows eligible_windows eligible_fraction coverage_scope
 coverage_among_eligible_windows accepted_fraction_all_windows partition exclusions synthetic_only
 model_digest classifier_seconds classifier_ms_per_window limitations tp fp fn reference_events

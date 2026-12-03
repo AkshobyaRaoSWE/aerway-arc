@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "candidate": "rich_hist_gradient_boosting",
+  "protocol_digest": "7c0ecffed3fad5763b82da0a40b8a8ad2d5140988d3af61791815d312781548e",
+  "winner_digest": "a4ff2636977e6abcc92933c7cebc98de489df3d3c4f187c55244fa84de7c15f9",
+  "model_digest": "50c094ca8cc9d4d537d996b1c6b19d030a068ffee7ea00c6bcb511d91f72581d",
+  "partitions": {
+    "validation": {
+      "windows": 27254,
+      "max_absolute_probability_error": 0.0,
+      "all_probabilities_checked": true,
+      "frozen_report_digest": "9add04f7f2f0123656fa52de9ae0ce969e1f7e7982a0cbab9ffe210e47235907",
+      "metrics_confusion_threshold_match": true
+    },
+    "test": {
+      "windows": 40068,
+      "max_absolute_probability_error": 0.0,
+      "all_probabilities_checked": true,
+      "frozen_report_digest": "6294c5b46244bfd1397cf402972341d0ad47385c8014bcc256383590f98e39d7",
+      "metrics_confusion_threshold_match": true
+    }
+  },
+  "cpu_threads": 2,
+  "cache_sha256": {
+    "train": "d2595bd3e313e29024e02c6b607bdac20b438665557d1d24c7daba3e7999cc18",
+    "validation": "21e4025de3dd7a00f770aac2a48ea2608808b624693a442bd70d2831f0954d9b",
+    "test": "4fa89d301aabaa6f9f15ad0f6d82fb7e6a879c2d07026fb9af06ffe1ef575f0e"
+  },
+  "parameters": {
+    "categorical_features": null,
+    "class_weight": null,
+    "early_stopping": false,
+    "interaction_cst": null,
+    "l2_regularization": 1,
+    "learning_rate": 0.1,
+    "loss": "log_loss",
+    "max_bins": 255,
+    "max_depth": null,
+    "max_features": 1.0,
+    "max_iter": 150,
+    "max_leaf_nodes": 15,
+    "min_samples_leaf": 20,
+    "monotonic_cst": null,
+    "n_iter_no_change": 10,
+    "random_state": 42,
+    "scoring": "loss",
+    "tol": 1e-07,
+    "validation_fraction": 0.1,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "feature_source_sha256": "af9c56080862268bbedba32a31f382b98fcf17fe80ab5386baca5f47090be0a8",
+  "training_weights": "compute_sample_weight balanced on training labels only",
+  "refit_seconds": 21.496306708082557,
+  "test_status": "exploratory_reused_test",
+  "selection_changed": false,
+  "clinical_validation": false,
+  "proof_scope": "refit reproduces frozen metrics; JSON matches refitted sklearn probabilities on all validation/test windows; original-run probability arrays were not saved",
+  "code_sha256": {
+    "export_activity_winner.py": "9aaa8539562dcd1c7afbdc7e35efc5d05736e99f4bcdeffee206abb7f3507e23",
+    "improve_activity.py": "343b43f7f27003cfe42539f0cf34a50125e65ad53dc8ab51beccb375d68d96a1",
+    "boosting.py": "cef30164ba70ee1bf95ff811b3d8ecda2f61972ed747cb1f9c4f25aa4757cdfd",
+    "activity.py": "d4964b942ee7cfadfc3f1263b16a886882f432637d03c4ff458f6785bdb22f6e"
+  }
+}

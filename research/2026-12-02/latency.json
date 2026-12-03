@@ -1,0 +1,10 @@
+{
+  "platform": "macOS-27.2-arm64-arm-64bit",
+  "repeats": 100,
+  "median_ms": 10.600979556329548,
+  "p95_ms": 10.992819466628134,
+  "window_ms": 500,
+  "hop_ms": 100,
+  "scope": "window features plus compiled JSON HGB; excludes acquisition/BLE/UI/phone",
+  "model_digest": "50c094ca8cc9d4d537d996b1c6b19d030a068ffee7ea00c6bcb511d91f72581d"
+}

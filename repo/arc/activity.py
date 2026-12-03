@@ -157,21 +157,27 @@ def validate(model, runtime=False):
             or model['schema_version'] != 1 or model.get('task') != 'public_activity'
             or model.get('classes') != CLASSES):
         raise ValueError('unsupported activity model/ontology')
-    trees = model.get('trees')
-    if not isinstance(trees, list) or not 1 <= len(trees) <= 1000:
-        raise ValueError('invalid activity forest')
-    for tree in trees:
-        if not isinstance(tree, dict) or not isinstance(tree.get('left'), list):
-            raise ValueError('invalid activity tree')
-        values = np.asarray(tree.get('probabilities'), dtype=float)
-        if (values.shape != (len(tree['left']), len(CLASSES)) or not np.isfinite(values).all()
-                or np.any((values < 0) | (values > 1))
-                or not np.allclose(values.sum(axis=1), 1, rtol=1e-12, atol=1e-12)):
-            raise ValueError('invalid multiclass probabilities')
-    try:
-        validate_bundle(binary_view(model, 0))
-    except (KeyError, TypeError) as exc:
-        raise ValueError('incomplete activity forest') from exc
+    if model.get('algorithm') == 'hist_gradient_boosting':
+        from .boosting import validate as validate_boosting
+        validate_boosting(model)
+    else:
+        if model.get('algorithm') not in (None, 'random_forest'):
+            raise ValueError('unsupported activity algorithm')
+        trees = model.get('trees')
+        if not isinstance(trees, list) or not 1 <= len(trees) <= 1000:
+            raise ValueError('invalid activity forest')
+        for tree in trees:
+            if not isinstance(tree, dict) or not isinstance(tree.get('left'), list):
+                raise ValueError('invalid activity tree')
+            values = np.asarray(tree.get('probabilities'), dtype=float)
+            if (values.shape != (len(tree['left']), len(CLASSES)) or not np.isfinite(values).all()
+                    or np.any((values < 0) | (values > 1))
+                    or not np.allclose(values.sum(axis=1), 1, rtol=1e-12, atol=1e-12)):
+                raise ValueError('invalid multiclass probabilities')
+        try:
+            validate_bundle(binary_view(model, 0))
+        except (KeyError, TypeError) as exc:
+            raise ValueError('incomplete activity forest') from exc
     if runtime:
         threshold = model.get('confidence_threshold')
         if (isinstance(threshold, bool) or not isinstance(threshold, (int, float))
@@ -180,10 +186,16 @@ def validate(model, runtime=False):
         if type(model.get('synthetic_only')) is not bool:
             raise ValueError('explicit synthetic model provenance required')
         encoder = model.get('encoder')
-        if not isinstance(encoder, dict) or encoder.get('kind') not in ('handcrafted', 'tinymyo_frozen'):
+        if not isinstance(encoder, dict) or encoder.get('kind') not in ('handcrafted', 'tinymyo_frozen', 'handcrafted_extended'):
             raise ValueError('unsupported activity encoder')
         if encoder['kind'] == 'handcrafted' and model['feature_names'] != NAMES:
             raise ValueError('handcrafted feature contract changed')
+        if encoder['kind'] == 'handcrafted_extended':
+            from .activity_features import NAMES as extended_names, PROVENANCE
+            if encoder != PROVENANCE or model['feature_names'] != extended_names:
+                raise ValueError('extended feature contract changed')
+        if model.get('algorithm') == 'hist_gradient_boosting' and encoder['kind'] != 'handcrafted_extended':
+            raise ValueError('boosted activity model requires extended feature contract')
         sig = model.get('input_signature')
         if (not isinstance(sig, dict) or sig.get('sample_rate_hz') != RATE
                 or not isinstance(sig.get('channels'), list) or len(sig['channels']) != 1
@@ -206,6 +218,8 @@ class CompiledForest:
 
     def __init__(self, model):
         validate(model)
+        if model.get('algorithm') == 'hist_gradient_boosting':
+            raise ValueError('boosted models require compile_model dispatch')
         self._feature_count = len(model['feature_names'])
         self._trees = tuple(tuple(np.frombuffer(np.asarray(tree[key], dtype=dtype).tobytes(), dtype=dtype)
                                   .reshape(np.asarray(tree[key]).shape)
@@ -237,14 +251,36 @@ class CompiledForest:
         return output / len(self._trees)
 
 
+def compile_model(model):
+    if not isinstance(model, dict):
+        raise ValueError('activity model must be a JSON object')
+    if model.get('algorithm') == 'hist_gradient_boosting':
+        from .boosting import CompiledBoosting
+        return CompiledBoosting(model)
+    return CompiledForest(model)
+
+
 def probabilities(model, X):
-    return CompiledForest(model).probabilities(X)
+    return compile_model(model).probabilities(X)
+
+
+def _default_transform(model):
+    if model['encoder']['kind'] == 'handcrafted':
+        return features
+    if model['encoder']['kind'] == 'handcrafted_extended':
+        from .activity_features import features as extended_features
+        return extended_features
+    raise ValueError('transfer scoring requires its frozen encoder; use transfer runner')
 
 
 def _check_transform(model, transform):
     if model['encoder']['kind'] == 'handcrafted':
         if transform is not features:
             raise ValueError('handcrafted model requires its exact feature transform')
+    elif model['encoder']['kind'] == 'handcrafted_extended':
+        from .activity_features import features as extended_features
+        if transform is not extended_features:
+            raise ValueError('extended model requires its exact feature transform')
     elif getattr(getattr(transform, '__self__', None), 'provenance', None) != model['encoder']:
         raise ValueError('frozen encoder provenance differs from trained model')
 
@@ -307,8 +343,9 @@ def train(sessions, splits, output, transform=features, feature_names=NAMES, enc
     return model
 
 
-def evaluate(sessions, model, transform=features, partition='test'):
+def evaluate(sessions, model, transform=None, partition='test'):
     validate(model, runtime=True)
+    transform = _default_transform(model) if transform is None else transform
     _check_transform(model, transform)
     if partition not in ('test', 'validation'): raise ValueError('held-out partition required')
     validate_splits(model['splits'], [s.metadata['participant_id'] for s in sessions])
@@ -335,13 +372,17 @@ def evaluate(sessions, model, transform=features, partition='test'):
 
 def predict(session, model):
     validate(model, runtime=True)
-    if model['encoder']['kind'] != 'handcrafted': raise ValueError('transfer scoring requires its frozen encoder; use transfer runner')
+    transform = _default_transform(model)
+    _check_transform(model, transform)
     if session.metadata['synthetic'] != model['synthetic_only'] or signature(session) != model['input_signature']:
         raise ValueError('activity model source/montage contract mismatch; local adaptation required')
-    forest = CompiledForest(model)
+    forest = compile_model(model)
     for windows, rows in window_batches(session):
-        p = forest.probabilities(features(windows))
+        p = forest.probabilities(transform(windows))
         for row, values in zip(rows, p):
+            row['decision_end_s'] = min(row['decision_end_s'], session.duration_s)
+            if row['decision_end_s'] <= row['decision_start_s']:
+                continue
             confidence = float(values.max())
             if row['valid'] and confidence < model['confidence_threshold']:
                 row.update(valid=False, reason='low_confidence')

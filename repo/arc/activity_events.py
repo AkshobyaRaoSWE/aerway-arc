@@ -3,7 +3,7 @@ import math
 
 import numpy as np
 
-from .activity import (CLASSES, HOP, RATE, _check_transform, features, probabilities,
+from .activity import (CLASSES, HOP, RATE, _check_transform, features, compile_model,
                        signature, validate, window_batches)
 from .dataset import dataset_identity, fingerprint
 from .evaluation import extract_events, match_events, validate_splits
@@ -80,6 +80,7 @@ def evaluate_events(sessions, model, transform=features):
     totals = dict(tp=0, fp=0, fn=0, reference_events=0, predicted_events=0,
                   censored_reference_events=0, excluded_predictions=0, scored_decision_seconds=0.)
     by_session, timing = [], []
+    compiled = compile_model(model)
     for session in sessions:
         if session.metadata['participant_id'] not in model['splits']['test']:
             continue
@@ -98,7 +99,7 @@ def evaluate_events(sessions, model, transform=features):
                 keep = [i for i, row in enumerate(rows) if row['valid']]
                 p = np.zeros((len(rows), len(CLASSES)))
                 if keep:
-                    p[keep] = probabilities(model, transform(windows[keep]))
+                    p[keep] = compiled.probabilities(transform(windows[keep]))
                 for row, values in zip(rows, p):
                     left = row['decision_start_s']
                     right = min(row['decision_end_s'], session.duration_s)

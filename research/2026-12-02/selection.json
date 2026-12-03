@@ -1,0 +1,17 @@
+{
+  "candidate": "rich_hist_gradient_boosting",
+  "confidence_threshold": 0.5,
+  "selection_metric": "macro_f1_counting_abstention_missed",
+  "validation_score": 0.44147512320808974,
+  "tie_break": "coverage then fixed candidate order",
+  "protocol_digest": "7c0ecffed3fad5763b82da0a40b8a8ad2d5140988d3af61791815d312781548e",
+  "test_accessed_before_selection": false,
+  "test_status": "exploratory_reused_test",
+  "validation_report_digests": {
+    "baseline_rf4": "e1ccc5fb8c1b44b3837bb355c88bcfb7e1ec641a3a039bba6f20ce5450ca4928",
+    "rich_rf": "2ad5bdab8808ac8d1cce433fad85fb5c4d087914a642e344326e3156ac0efad3",
+    "rich_extra_trees": "76ffbd1ee6a220dcd3fed469c7784c4b4f0e7b54fed8bd5f756f86d8c7b7159b",
+    "rich_hist_gradient_boosting": "9add04f7f2f0123656fa52de9ae0ce969e1f7e7982a0cbab9ffe210e47235907"
+  },
+  "model_exported": false
+}

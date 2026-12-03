@@ -2,7 +2,13 @@
 
 The `evidence/` recordings and models are SYNTHETIC SOFTWARE EVIDENCE. The `research/2026-11-29/` reports contain actual public-data held-out evaluations. Raw participant recordings, pretrained weights and adapted heads are excluded. No clinical accuracy or completed hardware validation is claimed.
 
-## Real public EMG results
+## December 2 model improvement
+
+[Extended-model results and reproduction](repo/docs/activity-improvement.md): exploratory test macro F1 **0.448**, up from 0.276. Safe JSON runtime, CLI evaluation and recording-view scoring verified. **349 unique software tests passed.**
+
+Continuous swallow detection remains poor: 12 true detections, 87 false alarms, 110 misses. No palate-press or phone validation. [Aggregate evidence](research/2026-12-02/).
+
+## Original public EMG results
 
 [Results and next gates](repo/docs/public-data-results.md) · [Selected sensing montage](repo/docs/montage-decision.md) · [Machine-readable reports](research/2026-11-29/)
 

@@ -1,0 +1,111 @@
+{
+  "windows": 27254,
+  "coverage": 0.8688999779848829,
+  "accuracy_counting_abstention_wrong": 0.695457547515961,
+  "argmax_accuracy": 0.7488075144932854,
+  "selective_accuracy": 0.8003884971073857,
+  "macro_f1_counting_abstention_missed": 0.42819677481354457,
+  "confusion_labels": [
+    "abstain",
+    "source_null",
+    "swallow_preparation",
+    "swallow_reflex",
+    "cough",
+    "speech"
+  ],
+  "confusion_matrix": [
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      1511,
+      15724,
+      132,
+      43,
+      28,
+      1210
+    ],
+    [
+      1230,
+      516,
+      1100,
+      286,
+      12,
+      1335
+    ],
+    [
+      132,
+      6,
+      199,
+      265,
+      0,
+      56
+    ],
+    [
+      3,
+      1,
+      0,
+      3,
+      0,
+      5
+    ],
+    [
+      697,
+      874,
+      4,
+      9,
+      8,
+      1865
+    ]
+  ],
+  "multiclass_brier": 0.3291598148906761,
+  "total_windows": 39407,
+  "eligible_windows": 27254,
+  "eligible_fraction": 0.691603014692821,
+  "coverage_scope": "confidence acceptance conditional on valid homogeneous labelled windows",
+  "coverage_among_eligible_windows": 0.8688999779848829,
+  "accepted_fraction_all_windows": 0.6009338442408709,
+  "confidence_threshold": 0.47000000000000003,
+  "ungated_macro_f1": 0.44160848926246815,
+  "exclusions": {
+    "invalid_annotation": 6068,
+    "mixed_label_window": 6085
+  },
+  "per_class": {
+    "source_null": {
+      "precision": 0.9184042988143216,
+      "recall": 0.8432003432003432,
+      "f1": 0.8791970700886242,
+      "support": 18648
+    },
+    "swallow_preparation": {
+      "precision": 0.7665505226480837,
+      "recall": 0.24559053360125027,
+      "f1": 0.37199864727764625,
+      "support": 4479
+    },
+    "swallow_reflex": {
+      "precision": 0.4372937293729373,
+      "recall": 0.4027355623100304,
+      "f1": 0.41930379746835444,
+      "support": 658
+    },
+    "cough": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 12
+    },
+    "speech": {
+      "precision": 0.4171326325206889,
+      "recall": 0.5394851026901938,
+      "f1": 0.4704843592330979,
+      "support": 3457
+    }
+  }
+}

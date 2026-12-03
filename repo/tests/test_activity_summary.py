@@ -7,13 +7,13 @@ spec.loader.exec_module(summary)
 
 
 def test_summary_omits_individual_records_and_unknown_fields():
-    report = {'windows': 5, 'participants': {'person-private': {'windows': 5}},
+    report = {'windows': 5, 'confidence_threshold': .5, 'participants': {'person-private': {'windows': 5}},
               'sessions': [{'session_id': 'private'}], 'session_id': 'private',
               'sample_session': 'private', 'future_sensitive_field': 'private',
               'per_class': {'source_null': {'precision': .5, 'recall': .2, 'f1': .3,
                                             'support': 5, 'participant_id': 'private'}}}
     exported = summary.aggregate_report(report)
-    assert exported == {'windows': 5, 'per_class': {'source_null': {
+    assert exported == {'windows': 5, 'confidence_threshold': .5, 'per_class': {'source_null': {
         'precision': .5, 'recall': .2, 'f1': .3, 'support': 5}}}
     assert 'private' not in str(exported)
 
