@@ -1,0 +1,10 @@
+{
+  "main_tests_passed": 373,
+  "main_tests_skipped": 1,
+  "optional_checkpoint_tests_passed": 10,
+  "unique_tests_exercised": 374,
+  "aggregate_only_scan_passed": true,
+  "cli_metrics_reproduced": true,
+  "existing_synthetic_handoff_verifier_passed": true,
+  "clinical_validation": false
+}

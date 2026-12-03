@@ -206,6 +206,9 @@ def validate(model, runtime=False):
         digest = model.get('dataset_digest')
         if not isinstance(digest, str) or len(digest) != 64 or any(c not in '0123456789abcdef' for c in digest):
             raise ValueError('invalid activity dataset digest')
+        if 'label_target' in model or 'swallow_decision' in model:
+            from .swallow_events import validate_decision
+            validate_decision(model)
         splits = model.get('splits')
         if not isinstance(splits, dict) or any(not isinstance(ids, list) for ids in splits.values()):
             raise ValueError('activity participant splits required')
@@ -345,6 +348,8 @@ def train(sessions, splits, output, transform=features, feature_names=NAMES, enc
 
 def evaluate(sessions, model, transform=None, partition='test'):
     validate(model, runtime=True)
+    if 'label_target' in model:
+        raise ValueError('forward-bin model requires evaluate-swallows; homogeneous-window targets differ')
     transform = _default_transform(model) if transform is None else transform
     _check_transform(model, transform)
     if partition not in ('test', 'validation'): raise ValueError('held-out partition required')

@@ -73,10 +73,18 @@ def main(argv=None):
     activity_eval.add_argument("manifest")
     activity_eval.add_argument("--model", required=True)
     activity_eval.add_argument("--output", required=True)
+    swallow_eval = commands.add_parser("evaluate-swallows", help="evaluate frozen swallow-event decisions on original test participants")
+    swallow_eval.add_argument("manifest")
+    swallow_eval.add_argument("--model", required=True)
+    swallow_eval.add_argument("--output", required=True)
     activity_predict = commands.add_parser("predict-activity", help="score compatible saved EMG with public activity model")
     activity_predict.add_argument("session")
     activity_predict.add_argument("--model", required=True)
     activity_predict.add_argument("--output", required=True)
+    swallow_predict = commands.add_parser("predict-swallows", help="score compatible saved EMG with frozen swallow decisions; no labels required")
+    swallow_predict.add_argument("session")
+    swallow_predict.add_argument("--model", required=True)
+    swallow_predict.add_argument("--output", required=True)
     repetitions = commands.add_parser("count-repetitions", help="count independently labelled nonoverlapping decisions; not press quality")
     repetitions.add_argument("decisions")
     repetitions.add_argument("--output", required=True)
@@ -171,6 +179,18 @@ def main(argv=None):
             from . import activity
             result = activity.evaluate(load_manifest(args.manifest), json.loads(Path(args.model).read_text()))
             write_json(args.output, result)
+        elif args.command == "evaluate-swallows":
+            from . import activity, swallow_events
+            model = json.loads(Path(args.model).read_text())
+            activity.validate(model, runtime=True)
+            decision = swallow_events.validate_decision(model)
+            if decision is None:
+                raise ValueError('model lacks a frozen swallow decision profile')
+            cache = swallow_events.timelines(load_manifest(args.manifest), model)
+            result = swallow_events.event_report(cache, decision['threshold'])
+            result.update(model_digest=fingerprint(model), test_status=model.get('test_status'),
+                          clinical_validation=False, palate_press_supported=False)
+            write_json(args.output, result)
         elif args.command == "predict-activity":
             from . import activity
             model = json.loads(Path(args.model).read_text())
@@ -179,6 +199,15 @@ def main(argv=None):
                       "pressure_correctness": False, "palate_press_supported": False}
             write_json(args.output, result)
             result = {"output": args.output, "windows": len(result["predictions"])}
+        elif args.command == "predict-swallows":
+            from .swallow_predict import predict
+            model = json.loads(Path(args.model).read_text())
+            result = predict(Session(args.session), model)
+            result.update(model_digest=fingerprint(model), synthetic_only=model["synthetic_only"],
+                          clinical_validation=False, palate_press_supported=False)
+            write_json(args.output, result)
+            result = {"output": args.output, "windows": len(result["predictions"]),
+                      "candidate_events": len(result["events"])}
         elif args.command == "count-repetitions":
             from .repetitions import count_repetitions
             rows = json.loads(Path(args.decisions).read_text())

@@ -1,0 +1,8 @@
+{
+  "frozen_source_hashes_match": true,
+  "cli_event_metrics_match": true,
+  "saved_session_windows": 60,
+  "saved_session_candidates": 1,
+  "clinical_validation": false,
+  "phone_tested": false
+}

@@ -1,5 +1,11 @@
 # Arc implementation review bundle
 
+## Swallow event update, December 2
+
+[Verified experiment and reproduction](repo/docs/swallow-event-improvement.md): event F1 **10.9% → 20.4%**, recall **9.8% → 41.0%**, but false detections **1.14 → 4.19/min**. Still unreliable; reused test remains exploratory. New-head retraining lost to the original model with a validation-selected swallow threshold. [Aggregate evidence](research/2026-12-02/swallow-events/).
+
+[New public-data search](repo/docs/additional-tongue-data.md) found licensed speech EMG, not the missing tongue-press labels. Saved-session `predict-swallows` works without reference annotations. No hardware/phone/clinical validation.
+
 The `evidence/` recordings and models are SYNTHETIC SOFTWARE EVIDENCE. The `research/2026-11-29/` reports contain actual public-data held-out evaluations. Raw participant recordings, pretrained weights and adapted heads are excluded. No clinical accuracy or completed hardware validation is claimed.
 
 ## December 2 model improvement

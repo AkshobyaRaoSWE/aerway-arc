@@ -1,5 +1,7 @@
 # Public EMG evaluation and delivery status
 
+Latest [swallow-event comparison](swallow-event-improvement.md): event F1 0.109 → 0.204 and recall 9.8% → 41.0%, with false alarms rising 1.14 → 4.19/min. Exploratory reused test; still unreliable. [Additional public-data search](additional-tongue-data.md) did not resolve missing tongue-press labels.
+
 Follow-up: [December 2 extended-model experiment](activity-improvement.md) improved exploratory test macro F1 to 0.448. The results below preserve the original comparison; neither establishes reliable exercise recognition.
 
 Actual public recordings were ingested and evaluated. Neither model is ready for reliable exercise recognition. No boards or local under-chin recordings are available, as confirmed by the project owner. No control-subject demo, phone execution or clinical validation is claimed.

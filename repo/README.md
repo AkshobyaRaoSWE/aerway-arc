@@ -11,6 +11,8 @@ Architecture and readiness gates: [PDF](docs/architecture.pdf) · [HTML source](
 
 ## Public EMG result
 
+[Swallow event experiment](docs/swallow-event-improvement.md): exploratory event F1 **0.109 → 0.204**, recall **9.8% → 41.0%**, but false alarms **1.14 → 4.19/min**. Still unreliable. New speech-EMG datasets do not supply tongue-press labels.
+
 [December 2 extended-model experiment](docs/activity-improvement.md): exploratory test macro F1 improved to **0.448** using 50-feature boosted trees. Safe JSON inference and recording-view scoring work. Continuous swallow detection remains unreliable; no palate-press or mobile validation.
 
 [Actual results and readiness](docs/public-data-results.md): UCL held-out macro F1 0.276 for handcrafted RF versus 0.200 for frozen TinyMyo + RF. KCL clip baseline macro F1 0.341 on seven held-out participants. Neither establishes reliable tongue-press recognition. Public datasets lack a palate-press class. [Selected montage](docs/montage-decision.md) and [local collection protocol](docs/local-collection-protocol.md) define the next hardware experiment.

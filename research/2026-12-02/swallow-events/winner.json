@@ -1,0 +1,16 @@
+{
+  "candidate": "original_hgb",
+  "threshold": 0.15,
+  "selection_metric": "mean_participant_f1",
+  "validation_score": 0.15959338280766852,
+  "tie_break": "lower false positives per minute, higher threshold, then fixed candidate order",
+  "protocol_digest": "3d0355d69bebc5303dcaad975e1ca0bbdee0bca760a46bf93305877719e41882",
+  "model_digest": "54f6039fd2d298c747917dbb613eab122a56bef0f55ee95bcb4180ff86b281c5",
+  "validation_report_digests": {
+    "original_hgb": "3815766bff513a948bb5177440372eac56feeed5e20534feae9597f8a4de6d07",
+    "forward_bin_hgb": "4d49abffbfc2cca965f3803d26589a64aa02c18e7f8259628556c244d285d0d4"
+  },
+  "timeline_digest": "75b550c5f08ec28c6df9f32fb9ee19906ec7f59e4c4f277b9bf3c49e1a673bfd",
+  "test_accessed_before_selection": false,
+  "test_status": "exploratory_reused_test"
+}

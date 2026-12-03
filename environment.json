@@ -11,14 +11,15 @@
     "joblib": "1.6.0",
     "threadpoolctl": "3.8.0"
   },
-  "source_commit": "597b005b9406804e870e14455d47c5d9e384fadd",
-  "tests_passed": 348,
+  "source_commit": "5feee4fe89cc848e20dff03f2bbe8e8819456cdd",
+  "tests_passed": 373,
   "tests_skipped": 1,
   "public_data_reports": [
     "research/2026-11-29",
-    "research/2026-12-02"
+    "research/2026-12-02",
+    "research/2026-12-02/swallow-events"
   ],
-  "unique_tests_exercised": 349,
+  "unique_tests_exercised": 374,
   "optional_checkpoint_suite": {
     "passed": 10,
     "skipped": 0

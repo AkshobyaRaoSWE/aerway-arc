@@ -220,3 +220,20 @@ def test_offline_predictions_do_not_claim_unrecorded_future(tmp_path):
     assert all(r['decision_start_s'] < r['decision_end_s'] <= session.duration_s for r in rows)
     exact = recording(tmp_path/'exact', [0]*2000)
     assert all(r['decision_start_s'] < exact.duration_s for r in predict(exact, model))
+
+
+def test_forward_label_model_cannot_use_old_window_evaluation():
+    from arc.activity import evaluate
+    from arc.swallow_events import PROTOCOL
+    model = runtime_model(); model['label_target'] = dict(PROTOCOL)
+    with pytest.raises(ValueError, match='evaluate-swallows'):
+        evaluate([], model)
+
+
+def test_swallow_evaluation_requires_frozen_decision_profile(tmp_path, capsys):
+    import json
+    from arc.cli import main
+    path = tmp_path/'model.json'; path.write_text(json.dumps(runtime_model()))
+    assert main(['evaluate-swallows','unused-manifest','--model',str(path),'--output',str(tmp_path/'report.json')]) == 2
+    assert 'frozen swallow decision' in capsys.readouterr().err
+    assert not (tmp_path/'report.json').exists()

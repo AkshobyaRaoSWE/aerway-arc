@@ -1,0 +1,16 @@
+{
+  "windows": 128001,
+  "exclusions": {
+    "invalid_future_annotation": 18794,
+    "incomplete_future_target": 790,
+    "ambiguous_future_target": 2973
+  },
+  "class_windows": {
+    "source_null": 86796,
+    "swallow_preparation": 16131,
+    "swallow_reflex": 5693,
+    "cough": 1696,
+    "speech": 17685
+  },
+  "identities_digest": "7b89bf4350f8424f91801ba261814e443fedd9c4a0a24d43ae5e966daa656d63"
+}
